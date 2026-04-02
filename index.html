@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BRGR CULT — Legendary Burgers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --coal: #0e0b09;
+      --ember: #c1440e;
+      --flame: #f5621e;
+      --gold: #f0b429;
+      --cream: #fdf5e6;
+      --ash: #2a2320;
+      --smoke: #4a3f39;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--coal);
+      color: var(--cream);
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─── CUSTOM CURSOR ─── */
+    .cursor {
+      position: fixed; top: 0; left: 0; z-index: 9999;
+      pointer-events: none;
+    }
+    .cursor-dot {
+      width: 8px; height: 8px;
+      background: var(--flame);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform .1s;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: transform .18s ease, width .2s, height .2s, border-color .2s;
+      opacity: .7;
+    }
+    body:hover .cursor-ring { opacity: 1; }
+    .cursor-ring.hover { width: 52px; height: 52px; border-color: var(--flame); }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: .035; pointer-events: none;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: linear-gradient(to bottom, rgba(14,11,9,.95), transparent);
+      transition: background .4s;
+    }
+    nav.scrolled { background: rgba(14,11,9,.97); border-bottom: 1px solid rgba(241,98,30,.2); }
+    .nav-logo {
+      font-family: 'Black Ops One', cursive;
+      font-size: 1.7rem; letter-spacing: .08em;
+      color: var(--gold);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--flame); }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: .9rem; letter-spacing: .15em;
+      text-transform: uppercase; text-decoration: none;
+      color: var(--cream); opacity: .75;
+      transition: opacity .2s, color .2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; bottom: -3px;
+      width: 0; height: 2px; background: var(--flame);
+      transition: width .3s ease;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--gold); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      background: var(--ember); color: var(--cream) !important;
+      padding: .45rem 1.3rem; border-radius: 2px;
+      opacity: 1 !important;
+      transition: background .2s !important;
+    }
+    .nav-cta:hover { background: var(--flame) !important; }
+    .nav-cta::after { display: none !important; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { display: block; width: 28px; height: 2px; background: var(--cream); transition: .3s; }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      padding: 6rem 3rem 4rem;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 70% at 55% 45%, #3a1a0a 0%, #1a0c07 45%, var(--coal) 100%);
+    }
+    .hero-grill-lines {
+      position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(
+        -20deg,
+        transparent 0px, transparent 28px,
+        rgba(193,68,14,.07) 28px, rgba(193,68,14,.07) 30px
+      );
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      max-width: 760px; text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: .8rem; letter-spacing: .25em;
+      text-transform: uppercase;
+      background: rgba(193,68,14,.25); border: 1px solid var(--ember);
+      color: var(--gold); padding: .35rem 1.2rem; border-radius: 2px;
+      margin-bottom: 1.5rem;
+      opacity: 0; animation: fadeUp .6s .2s forwards;
+    }
+    .hero-title {
+      font-family: 'Black Ops One', cursive;
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      line-height: .95; letter-spacing: .03em;
+      color: var(--cream);
+      opacity: 0; animation: fadeUp .7s .4s forwards;
+    }
+    .hero-title .fire { color: var(--flame); position: relative; display: inline-block; }
+    .hero-title .fire::after {
+      content: 'BURGERS'; position: absolute; inset: 0;
+      color: var(--gold); filter: blur(18px); opacity: .45;
+      animation: flicker 2.5s infinite alternate;
+    }
+    @keyframes flicker { 0%,100%{opacity:.35} 50%{opacity:.6} 75%{opacity:.3} }
+    .hero-sub {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      font-weight: 400; letter-spacing: .12em;
+      color: rgba(253,245,230,.6); text-transform: uppercase;
+      margin: 1rem 0 2.5rem;
+      opacity: 0; animation: fadeUp .7s .6s forwards;
+    }
+    .hero-ctas {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp .7s .8s forwards;
+    }
+    .btn-primary {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 1rem; letter-spacing: .18em;
+      text-transform: uppercase; text-decoration: none;
+      background: var(--ember); color: var(--cream);
+      padding: 1rem 2.4rem; border: none; border-radius: 2px;
+      position: relative; overflow: hidden; cursor: pointer;
+      transition: transform .2s;
+    }
+    .btn-primary::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.15) 50%, transparent 70%);
+      transform: translateX(-100%); transition: transform .5s;
+    }
+    .btn-primary:hover::before { transform: translateX(100%); }
+    .btn-primary:hover { transform: translateY(-2px); background: var(--flame); }
+    .btn-secondary {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 1rem; letter-spacing: .18em;
+      text-transform: uppercase; text-decoration: none;
+      background: transparent; color: var(--cream);
+      padding: 1rem 2.4rem;
+      border: 1px solid rgba(253,245,230,.3); border-radius: 2px;
+      cursor: pointer; transition: border-color .2s, color .2s, transform .2s;
+    }
+    .btn-secondary:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+    /* Floating burger illustration */
+    .hero-burger {
+      position: absolute; right: 6%; top: 50%; transform: translateY(-50%);
+      width: min(400px, 38vw); z-index: 1;
+      animation: floatBurger 4s ease-in-out infinite;
+      opacity: 0; animation: heroReveal .9s 1s forwards, floatBurger 4s 2s ease-in-out infinite;
+    }
+    @keyframes heroReveal { from{opacity:0;transform:translateY(-45%) scale(.9)} to{opacity:1;transform:translateY(-50%) scale(1)} }
+    @keyframes floatBurger { 0%,100%{transform:translateY(-50%) rotate(-2deg)} 50%{transform:translateY(-54%) rotate(2deg)} }
+    .hero-scroll {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .75rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(253,245,230,.4);
+      opacity: 0; animation: fadeUp .6s 1.4s forwards;
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, rgba(253,245,230,.4), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse { 0%,100%{transform:scaleY(1);opacity:.4} 50%{transform:scaleY(1.3);opacity:.9} }
+
+    /* ─── STATS BAR ─── */
+    .stats-bar {
+      background: var(--ember);
+      padding: 1.2rem 3rem;
+      display: flex; justify-content: center; gap: clamp(2rem, 6vw, 6rem);
+      flex-wrap: wrap; position: relative; overflow: hidden;
+    }
+    .stats-bar::before {
+      content: '';position:absolute;inset:0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent);
+      animation: shimmer 3s infinite;
+    }
+    @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+    .stat { text-align: center; position: relative; z-index:1; }
+    .stat-num {
+      font-family: 'Black Ops One', cursive;
+      font-size: clamp(1.6rem, 4vw, 2.2rem); color: var(--cream);
+      line-height: 1;
+    }
+    .stat-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: .75rem; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(253,245,230,.75);
+    }
+
+    /* ─── SECTIONS ─── */
+    section { position: relative; }
+    .section-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: .75rem; letter-spacing: .3em;
+      text-transform: uppercase; color: var(--ember);
+      margin-bottom: .7rem;
+    }
+    .section-title {
+      font-family: 'Black Ops One', cursive;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.05; color: var(--cream);
+      margin-bottom: 1rem;
+    }
+    .section-title span { color: var(--gold); }
+
+    /* ─── MENU ─── */
+    #menu { padding: 7rem 3rem; background: var(--ash); }
+    .menu-header { text-align: center; margin-bottom: 4rem; }
+    .menu-header p {
+      max-width: 480px; margin: 0 auto;
+      font-size: 1rem; line-height: 1.7;
+      color: rgba(253,245,230,.6);
+    }
+    .menu-tabs {
+      display: flex; justify-content: center; gap: .5rem;
+      margin-bottom: 3rem; flex-wrap: wrap;
+    }
+    .tab-btn {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: .85rem; letter-spacing: .15em;
+      text-transform: uppercase;
+      background: transparent; color: rgba(253,245,230,.5);
+      border: 1px solid rgba(253,245,230,.15); padding: .55rem 1.4rem;
+      border-radius: 2px; cursor: pointer; transition: .25s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--ember); border-color: var(--ember); color: var(--cream);
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem; max-width: 1200px; margin: 0 auto;
+    }
+    .menu-card {
+      background: var(--coal);
+      border: 1px solid rgba(253,245,230,.07);
+      border-radius: 4px; overflow: hidden;
+      position: relative; cursor: pointer;
+      transition: transform .3s, border-color .3s, box-shadow .3s;
+    }
+    .menu-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--ember);
+      box-shadow: 0 20px 50px rgba(193,68,14,.25);
+    }
+    .card-img {
+      height: 200px; overflow: hidden; position: relative;
+      background: var(--ash);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 5rem;
+    }
+    .card-img::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, transparent 50%, var(--coal));
+    }
+    .card-badge {
+      position: absolute; top: .8rem; right: .8rem; z-index: 2;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: .7rem; letter-spacing: .15em;
+      text-transform: uppercase;
+      background: var(--ember); color: var(--cream);
+      padding: .25rem .65rem; border-radius: 2px;
+    }
+    .card-body { padding: 1.2rem 1.4rem 1.5rem; }
+    .card-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 1.3rem; letter-spacing: .05em;
+      color: var(--cream); margin-bottom: .4rem;
+    }
+    .card-desc {
+      font-size: .88rem; line-height: 1.6;
+      color: rgba(253,245,230,.5); margin-bottom: 1rem;
+    }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-price {
+      font-family: 'Black Ops One', cursive;
+      font-size: 1.4rem; color: var(--gold);
+    }
+    .add-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--ember); border: none; color: var(--cream);
+      font-size: 1.3rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, transform .2s;
+    }
+    .add-btn:hover { background: var(--flame); transform: scale(1.1); }
+
+    /* ─── FEATURED / STORY ─── */
+    #story {
+      padding: 7rem 3rem;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center; max-width: 1200px; margin: 0 auto;
+    }
+    .story-visual {
+      position: relative; aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .story-ring {
+      position: absolute; border-radius: 50%;
+      border: 1px solid;
+    }
+    .story-ring-1 {
+      width: 100%; height: 100%;
+      border-color: rgba(193,68,14,.2);
+      animation: spin 40s linear infinite;
+    }
+    .story-ring-2 {
+      width: 80%; height: 80%;
+      border-color: rgba(240,180,41,.15);
+      animation: spin 25s linear infinite reverse;
+    }
+    .story-center {
+      width: 65%; height: 65%; border-radius: 50%;
+      background: radial-gradient(circle, #3a1a0a, #1a0c07);
+      border: 2px solid rgba(193,68,14,.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(4rem, 10vw, 8rem);
+      box-shadow: 0 0 80px rgba(193,68,14,.3), inset 0 0 40px rgba(0,0,0,.5);
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%,100%{box-shadow:0 0 80px rgba(193,68,14,.3),inset 0 0 40px rgba(0,0,0,.5)}
+      50%{box-shadow:0 0 120px rgba(245,98,30,.5),inset 0 0 40px rgba(0,0,0,.5)}
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .story-dot {
+      position: absolute; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--ember);
+    }
+    .story-dot:nth-child(1) { top: 0; left: 50%; transform: translate(-50%, -50%); }
+    .story-dot:nth-child(2) { bottom: 0; right: 15%; transform: translate(50%, 50%); }
+    .story-text .section-title { margin-bottom: 1.5rem; }
+    .story-text p {
+      font-size: 1rem; line-height: 1.8;
+      color: rgba(253,245,230,.65); margin-bottom: 1.2rem;
+    }
+    .story-features { margin: 2rem 0; display: flex; flex-direction: column; gap: .8rem; }
+    .feature-item {
+      display: flex; align-items: center; gap: 1rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; font-size: 1rem; letter-spacing: .05em;
+      color: var(--cream);
+    }
+    .feature-icon {
+      width: 36px; height: 36px; border-radius: 4px;
+      background: rgba(193,68,14,.2); border: 1px solid rgba(193,68,14,.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+
+    /* ─── SPECIALS ─── */
+    #specials {
+      padding: 6rem 3rem;
+      background: linear-gradient(135deg, #1a0d08 0%, var(--ash) 50%, #120a05 100%);
+    }
+    .specials-header { text-align: center; margin-bottom: 4rem; }
+    .specials-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem; max-width: 1100px; margin: 0 auto;
+    }
+    .special-card {
+      position: relative; border-radius: 6px; overflow: hidden;
+      background: var(--coal);
+      border: 1px solid rgba(253,245,230,.06);
+      padding: 2.5rem 2rem;
+      transition: transform .3s, box-shadow .3s;
+    }
+    .special-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(193,68,14,.1), transparent);
+      opacity: 0; transition: opacity .3s;
+    }
+    .special-card:hover { transform: translateY(-4px); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+    .special-card:hover::before { opacity: 1; }
+    .special-number {
+      font-family: 'Black Ops One', cursive;
+      font-size: 5rem; line-height: 1;
+      color: rgba(193,68,14,.12); margin-bottom: -.5rem;
+    }
+    .special-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 1.5rem; letter-spacing: .04em;
+      color: var(--cream); margin-bottom: .5rem;
+    }
+    .special-desc {
+      font-size: .9rem; line-height: 1.7;
+      color: rgba(253,245,230,.55); margin-bottom: 1.5rem;
+    }
+    .special-price {
+      font-family: 'Black Ops One', cursive;
+      font-size: 1.8rem; color: var(--gold);
+    }
+    .special-tag {
+      position: absolute; top: 1.2rem; right: 1.2rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: .7rem; letter-spacing: .15em;
+      text-transform: uppercase;
+      background: rgba(240,180,41,.15); border: 1px solid var(--gold);
+      color: var(--gold); padding: .25rem .7rem; border-radius: 2px;
+    }
+
+    /* ─── TESTIMONIALS ─── */
+    #testimonials {
+      padding: 7rem 3rem; background: var(--coal); text-align: center;
+    }
+    .testimonials-header { margin-bottom: 4rem; }
+    .reviews-track-wrap { overflow: hidden; width: 100%; margin: 0 auto; }
+    .reviews-track {
+      display: flex; gap: 1.5rem;
+      animation: scrollTrack 30s linear infinite;
+      width: max-content;
+    }
+    .reviews-track:hover { animation-play-state: paused; }
+    @keyframes scrollTrack {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    .review-card {
+      width: 300px; flex-shrink: 0;
+      background: var(--ash);
+      border: 1px solid rgba(253,245,230,.07);
+      border-radius: 4px; padding: 1.8rem;
+      text-align: left;
+    }
+    .review-stars { color: var(--gold); font-size: 1rem; margin-bottom: .8rem; }
+    .review-text {
+      font-size: .92rem; line-height: 1.7;
+      color: rgba(253,245,230,.65); margin-bottom: 1rem;
+    }
+    .review-author {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; letter-spacing: .07em;
+      color: var(--cream);
+    }
+    .review-author span {
+      font-weight: 400; color: rgba(253,245,230,.4); font-size: .85rem;
+    }
+
+    /* ─── LOCATIONS ─── */
+    #locations {
+      padding: 7rem 3rem;
+      background: var(--ash);
+    }
+    .locations-header { text-align: center; margin-bottom: 4rem; }
+    .locations-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem; max-width: 1100px; margin: 0 auto 3rem;
+    }
+    .location-card {
+      border: 1px solid rgba(253,245,230,.08);
+      border-radius: 4px; padding: 2rem;
+      background: var(--coal);
+      transition: border-color .3s, transform .3s;
+    }
+    .location-card:hover { border-color: var(--ember); transform: translateY(-3px); }
+    .location-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .location-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 1.2rem; letter-spacing: .06em;
+      color: var(--cream); margin-bottom: .4rem;
+    }
+    .location-address {
+      font-size: .88rem; line-height: 1.6;
+      color: rgba(253,245,230,.5); margin-bottom: .8rem;
+    }
+    .location-hours {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; font-size: .8rem; letter-spacing: .12em;
+      color: var(--gold); text-transform: uppercase;
+    }
+
+    /* ─── CTA SECTION ─── */
+    #cta {
+      padding: 7rem 3rem; text-align: center;
+      background: linear-gradient(135deg, var(--ember) 0%, #8a1a00 100%);
+      position: relative; overflow: hidden;
+    }
+    #cta::before {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        45deg, transparent 0, transparent 40px,
+        rgba(255,255,255,.03) 40px, rgba(255,255,255,.03) 41px
+      );
+    }
+    #cta .section-title { color: var(--cream); position: relative; z-index: 1; }
+    #cta p {
+      font-size: 1.1rem; color: rgba(253,245,230,.8);
+      margin-bottom: 2.5rem; position: relative; z-index: 1;
+    }
+    .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1; }
+    .btn-light {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 1rem; letter-spacing: .18em;
+      text-transform: uppercase; text-decoration: none;
+      background: var(--cream); color: var(--ember);
+      padding: 1rem 2.4rem; border: none; border-radius: 2px; cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-light:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,.3); }
+    .btn-outline-light {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 1rem; letter-spacing: .18em;
+      text-transform: uppercase; text-decoration: none;
+      background: transparent; color: var(--cream);
+      padding: 1rem 2.4rem;
+      border: 2px solid rgba(253,245,230,.5); border-radius: 2px; cursor: pointer;
+      transition: border-color .2s, transform .2s;
+    }
+    .btn-outline-light:hover { border-color: var(--cream); transform: translateY(-2px); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: #090705; padding: 4rem 3rem 2rem;
+      border-top: 1px solid rgba(253,245,230,.06);
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem; margin-bottom: 3rem;
+    }
+    .footer-brand .nav-logo { font-size: 2rem; display: block; margin-bottom: 1rem; }
+    .footer-brand p { font-size: .9rem; line-height: 1.7; color: rgba(253,245,230,.45); max-width: 260px; }
+    .footer-socials { display: flex; gap: .8rem; margin-top: 1.5rem; }
+    .social-btn {
+      width: 36px; height: 36px; border-radius: 4px;
+      background: rgba(253,245,230,.06); border: 1px solid rgba(253,245,230,.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; text-decoration: none; color: var(--cream);
+      transition: background .2s, border-color .2s;
+    }
+    .social-btn:hover { background: var(--ember); border-color: var(--ember); }
+    .footer-col h4 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: .8rem; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--gold);
+      margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+    .footer-col a {
+      font-size: .88rem; color: rgba(253,245,230,.45);
+      text-decoration: none; transition: color .2s;
+    }
+    .footer-col a:hover { color: var(--cream); }
+    .footer-bottom {
+      border-top: 1px solid rgba(253,245,230,.06);
+      padding-top: 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .footer-bottom p {
+      font-size: .82rem; color: rgba(253,245,230,.3);
+    }
+
+    /* ─── SCROLL REVEAL ─── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s, transform .7s; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      #hero { padding: 7rem 1.5rem 4rem; }
+      .hero-burger { display: none; }
+      #story { grid-template-columns: 1fr; gap: 3rem; padding: 5rem 1.5rem; }
+      .story-visual { max-width: 300px; margin: 0 auto; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      #menu, #specials, #testimonials, #locations, #cta { padding: 5rem 1.5rem; }
+      .stats-bar { gap: 1.5rem; padding: 1.2rem 1rem; }
+      .footer-top { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor">
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+  </div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#hero" class="nav-logo">BRGR<span>·</span>CULT</a>
+    <ul class="nav-links">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#story">Our Story</a></li>
+      <li><a href="#specials">Specials</a></li>
+      <li><a href="#locations">Locations</a></li>
+      <li><a href="#cta" class="nav-cta">Order Now</a></li>
+    </ul>
+    <div class="hamburger" onclick="toggleMenu(this)">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grill-lines"></div>
+    <div class="hero-content">
+      <div class="hero-badge">🔥 Est. 2015 · Fire-Grilled Since Day One</div>
+      <h1 class="hero-title">LEGENDARY<br><span class="fire">BURGERS</span></h1>
+      <p class="hero-sub">Crafted with obsession. Devoured with passion.</p>
+      <div class="hero-ctas">
+        <a href="#menu" class="btn-primary">Explore the Menu</a>
+        <a href="#story" class="btn-secondary">Our Story</a>
+      </div>
+    </div>
+    <!-- SVG Burger -->
+    <svg class="hero-burger" viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg">
+      <!-- Shadow -->
+      <ellipse cx="200" cy="340" rx="130" ry="12" fill="rgba(0,0,0,.4)"/>
+      <!-- Bottom bun -->
+      <ellipse cx="200" cy="295" rx="145" ry="30" fill="#c1440e"/>
+      <rect x="55" y="265" width="290" height="30" fill="#c1440e" rx="4"/>
+      <ellipse cx="200" cy="265" rx="145" ry="18" fill="#d4570f"/>
+      <!-- Lettuce -->
+      <path d="M50,255 Q80,240 110,255 Q140,240 170,255 Q200,240 230,255 Q260,240 290,255 Q320,240 350,255 L350,260 Q320,250 290,265 Q260,250 230,265 Q200,250 170,265 Q140,250 110,265 Q80,250 50,265 Z" fill="#4a7c3f"/>
+      <!-- Tomato -->
+      <rect x="65" y="238" width="270" height="18" fill="#c0392b" rx="3"/>
+      <rect x="65" y="238" width="270" height="5" fill="#e74c3c" rx="2"/>
+      <!-- Cheese -->
+      <path d="M60,235 L340,235 L350,222 L50,222 Z" fill="#f0b429"/>
+      <path d="M60,235 L50,222 L60,230 Z M340,235 L350,222 L340,230 Z" fill="#d4a017"/>
+      <!-- Patty -->
+      <rect x="60" y="200" width="280" height="25" fill="#5c2e00" rx="8"/>
+      <rect x="60" y="200" width="280" height="8" fill="#7a3d00" rx="8"/>
+      <!-- Grill marks -->
+      <line x1="110" y1="202" x2="100" y2="222" stroke="#3a1a00" stroke-width="5" stroke-linecap="round"/>
+      <line x1="150" y1="202" x2="140" y2="222" stroke="#3a1a00" stroke-width="5" stroke-linecap="round"/>
+      <line x1="190" y1="202" x2="180" y2="222" stroke="#3a1a00" stroke-width="5" stroke-linecap="round"/>
+      <line x1="230" y1="202" x2="220" y2="222" stroke="#3a1a00" stroke-width="5" stroke-linecap="round"/>
+      <line x1="270" y1="202" x2="260" y2="222" stroke="#3a1a00" stroke-width="5" stroke-linecap="round"/>
+      <!-- Onion -->
+      <rect x="70" y="188" width="260" height="14" fill="rgba(200,160,255,.35)" rx="4"/>
+      <!-- Pickles -->
+      <ellipse cx="130" cy="185" rx="30" ry="7" fill="#5a8c3a"/>
+      <ellipse cx="200" cy="183" rx="30" ry="7" fill="#5a8c3a"/>
+      <ellipse cx="270" cy="185" rx="30" ry="7" fill="#5a8c3a"/>
+      <!-- Top bun -->
+      <ellipse cx="200" cy="155" rx="150" ry="40" fill="#d4570f"/>
+      <ellipse cx="200" cy="145" rx="148" ry="38" fill="#c1440e"/>
+      <ellipse cx="200" cy="120" rx="130" ry="55" fill="#c1440e"/>
+      <ellipse cx="200" cy="105" rx="128" ry="50" fill="#d4570f"/>
+      <!-- Sesame seeds -->
+      <ellipse cx="160" cy="90" rx="10" ry="5" fill="#f0e0c0" transform="rotate(-20,160,90)"/>
+      <ellipse cx="200" cy="78" rx="10" ry="5" fill="#f0e0c0" transform="rotate(10,200,78)"/>
+      <ellipse cx="240" cy="90" rx="10" ry="5" fill="#f0e0c0" transform="rotate(15,240,90)"/>
+      <ellipse cx="178" cy="110" rx="9" ry="4.5" fill="#f0e0c0" transform="rotate(-10,178,110)"/>
+      <ellipse cx="222" cy="108" rx="9" ry="4.5" fill="#f0e0c0" transform="rotate(5,222,108)"/>
+      <!-- Shine -->
+      <ellipse cx="175" cy="88" rx="35" ry="18" fill="rgba(255,255,255,.1)" transform="rotate(-10,175,88)"/>
+    </svg>
+
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      Scroll
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num" data-target="47">0</div>
+      <div class="stat-label">Menu Items</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-target="12">0</div>
+      <div class="stat-label">Locations</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-target="500000" data-suffix="K+">0</div>
+      <div class="stat-label">Burgers Served</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" data-target="4.9" data-decimal="1">0</div>
+      <div class="stat-label">Avg. Rating</div>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="menu-header reveal">
+      <div class="section-label">— What We Serve —</div>
+      <h2 class="section-title">The <span>Cult</span> Menu</h2>
+      <p>Every burger is hand-pressed, fire-grilled, and assembled fresh. No freezer. No shortcuts. Just obsessive craft.</p>
+    </div>
+    <div class="menu-tabs reveal">
+      <button class="tab-btn active" onclick="filterMenu(this, 'all')">All</button>
+      <button class="tab-btn" onclick="filterMenu(this, 'signature')">Signature</button>
+      <button class="tab-btn" onclick="filterMenu(this, 'classic')">Classic</button>
+      <button class="tab-btn" onclick="filterMenu(this, 'chicken')">Chicken</button>
+      <button class="tab-btn" onclick="filterMenu(this, 'sides')">Sides</button>
+    </div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
+
+  <!-- STORY -->
+  <section>
+    <div id="story">
+      <div class="story-visual reveal">
+        <div class="story-ring story-ring-1"><div class="story-dot"></div></div>
+        <div class="story-ring story-ring-2"><div class="story-dot"></div></div>
+        <div class="story-center">🍔</div>
+      </div>
+      <div class="story-text reveal">
+        <div class="section-label">— Our Story —</div>
+        <h2 class="section-title">Born From a <span>Backyard</span> Obsession</h2>
+        <p>It started in 2015 with a beat-up charcoal grill, a family recipe, and an unhealthy obsession with the perfect burger. What began as weekend cookouts became a cult following — and then a restaurant.</p>
+        <p>We never compromised. We never went frozen. Every single day we grind our beef fresh, bake our buns in-house, and char them over real flame.</p>
+        <div class="story-features">
+          <div class="feature-item"><div class="feature-icon">🐄</div>100% Grass-Fed Beef, Ground Fresh Daily</div>
+          <div class="feature-item"><div class="feature-icon">🔥</div>Real Charcoal. Real Flame. Real Flavor.</div>
+          <div class="feature-item"><div class="feature-icon">🍞</div>Brioche Buns Baked In-House Every Morning</div>
+          <div class="feature-item"><div class="feature-icon">🧀</div>Aged Cheese Selections, Never Processed</div>
+        </div>
+        <a href="#menu" class="btn-primary" style="margin-top:.5rem;display:inline-block">See the Full Menu</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECIALS -->
+  <section id="specials">
+    <div class="specials-header reveal">
+      <div class="section-label">— This Month —</div>
+      <h2 class="section-title">Weekly <span>Specials</span></h2>
+    </div>
+    <div class="specials-grid reveal">
+      <div class="special-card">
+        <div class="special-tag">Mon–Wed</div>
+        <div class="special-number">01</div>
+        <div class="special-name">Double Down Deal</div>
+        <div class="special-desc">Two smash patties, double cheese, caramelized onions, and our fire sauce. Includes fries and a drink.</div>
+        <div class="special-price">$14.99</div>
+      </div>
+      <div class="special-card">
+        <div class="special-tag">Thu–Fri</div>
+        <div class="special-number">02</div>
+        <div class="special-name">Firestarter Night</div>
+        <div class="special-desc">Any signature burger + loaded fries + any shake for one flat price. Bring the crew.</div>
+        <div class="special-price">$19.99</div>
+      </div>
+      <div class="special-card">
+        <div class="special-tag">Weekend</div>
+        <div class="special-number">03</div>
+        <div class="special-name">Brunch Burger</div>
+        <div class="special-desc">Angus patty topped with a fried egg, bacon jam, avocado, and hollandaise on a toasted brioche bun.</div>
+        <div class="special-price">$16.99</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials">
+    <div class="testimonials-header reveal">
+      <div class="section-label">— Reviews —</div>
+      <h2 class="section-title">The <span>Cult</span> Speaks</h2>
+    </div>
+    <div class="reviews-track-wrap reveal">
+      <div class="reviews-track" id="reviewsTrack"></div>
+    </div>
+  </section>
+
+  <!-- LOCATIONS -->
+  <section id="locations">
+    <div class="locations-header reveal">
+      <div class="section-label">— Find Us —</div>
+      <h2 class="section-title">Our <span>Locations</span></h2>
+    </div>
+    <div class="locations-grid reveal">
+      <div class="location-card">
+        <div class="location-icon">📍</div>
+        <div class="location-name">Downtown</div>
+        <div class="location-address">142 Ember Street<br>New York, NY 10001</div>
+        <div class="location-hours">Open 11am – 11pm Daily</div>
+      </div>
+      <div class="location-card">
+        <div class="location-icon">📍</div>
+        <div class="location-name">West Side</div>
+        <div class="location-address">88 Flame Ave<br>New York, NY 10025</div>
+        <div class="location-hours">Open 12pm – 12am Daily</div>
+      </div>
+      <div class="location-card">
+        <div class="location-icon">📍</div>
+        <div class="location-name">Brooklyn</div>
+        <div class="location-address">305 Char Boulevard<br>Brooklyn, NY 11201</div>
+        <div class="location-hours">Open 11am – 10pm Daily</div>
+      </div>
+      <div class="location-card">
+        <div class="location-icon">📍</div>
+        <div class="location-name">Queens</div>
+        <div class="location-address">17 Grill Road<br>Queens, NY 11354</div>
+        <div class="location-hours">Open 12pm – 11pm Daily</div>
+      </div>
+    </div>
+    <div style="text-align:center" class="reveal">
+      <a href="#" class="btn-primary">View All Locations</a>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <h2 class="section-title">Ready to Join the <span style="color:var(--gold)">Cult?</span></h2>
+    <p>Order online for pickup or delivery — fresh off the grill to your door in under 30 minutes.</p>
+    <div class="cta-btns">
+      <a href="#" class="btn-light">Order Online</a>
+      <a href="#" class="btn-outline-light">Find a Location</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#hero" class="nav-logo">BRGR<span>·</span>CULT</a>
+        <p>Legendary burgers crafted with obsession, fire-grilled with love since 2015. Come as a customer, leave as a cultist.</p>
+        <div class="footer-socials">
+          <a href="#" class="social-btn">𝕏</a>
+          <a href="#" class="social-btn">📸</a>
+          <a href="#" class="social-btn">📘</a>
+          <a href="#" class="social-btn">🎵</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Menu</h4>
+        <ul>
+          <li><a href="#">Signature Burgers</a></li>
+          <li><a href="#">Classic Burgers</a></li>
+          <li><a href="#">Chicken Burgers</a></li>
+          <li><a href="#">Sides & Fries</a></li>
+          <li><a href="#">Shakes & Drinks</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">Our Story</a></li>
+          <li><a href="#">Franchise</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Blog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">Order Online</a></li>
+          <li><a href="#">Catering</a></li>
+          <li><a href="#">Gift Cards</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 BRGR·CULT. All rights reserved.</p>
+      <p>Privacy Policy · Terms of Service · Cookie Settings</p>
+    </div>
+  </footer>
+
+  <script>
+    // ── CURSOR ──
+    const dot = document.getElementById('cursorDot');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animCursor() {
+      dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+      rx += (mx - rx) * .15; ry += (my - ry) * .15;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animCursor);
+    }
+    animCursor();
+    document.querySelectorAll('a,button,.menu-card,.location-card,.special-card').forEach(el => {
+      el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+      el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+    });
+
+    // ── NAV SCROLL ──
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', scrollY > 60);
+    });
+
+    // ── HAMBURGER ──
+    function toggleMenu(el) {
+      const links = document.querySelector('.nav-links');
+      const open = links.style.display === 'flex';
+      links.style.cssText = open ? '' : 'display:flex;flex-direction:column;position:absolute;top:65px;left:0;width:100%;background:rgba(14,11,9,.98);padding:1.5rem 2rem;gap:1.2rem;border-bottom:1px solid rgba(193,68,14,.3)';
+    }
+
+    // ── MENU DATA ──
+    const items = [
+      { name: 'The OG Cult', desc: 'Double smash, aged cheddar, caramelized onion, cult sauce, brioche.', price: '$13.99', cat: 'signature', badge: 'Best Seller', emoji: '🍔' },
+      { name: 'Inferno', desc: 'Ghost pepper patty, habanero cheese, pickled jalapeños, fire mayo.', price: '$14.99', cat: 'signature', badge: '🌶 Hot', emoji: '🌶' },
+      { name: 'Black Label', desc: 'Truffle-salted patty, brie, arugula, black garlic aioli, brioche noir.', price: '$17.99', cat: 'signature', badge: 'Premium', emoji: '⭐' },
+      { name: 'Cheeseburger', desc: 'Single patty, American cheese, pickles, mustard, ketchup, sesame bun.', price: '$9.99', cat: 'classic', badge: null, emoji: '🍔' },
+      { name: 'Bacon Classic', desc: 'Patty, crispy bacon, cheddar, lettuce, tomato, onion, mayo.', price: '$11.99', cat: 'classic', badge: null, emoji: '🥓' },
+      { name: 'Crispy Chicken', desc: 'Hand-breaded thigh, dill pickle slaw, sriracha honey, brioche.', price: '$12.99', cat: 'chicken', badge: 'Fan Fave', emoji: '🍗' },
+      { name: 'Nashville Hot', desc: 'Spice-rubbed fried chicken, comeback sauce, bread & butter pickles.', price: '$13.99', cat: 'chicken', badge: '🌶 Spicy', emoji: '🔥' },
+      { name: 'Loaded Fries', desc: 'Thick-cut fries, cheese sauce, bacon bits, chives, jalapeños.', price: '$7.99', cat: 'sides', badge: null, emoji: '🍟' },
+      { name: 'Onion Rings', desc: 'Beer-battered thick rings, chipotle dipping sauce.', price: '$6.99', cat: 'sides', badge: null, emoji: '🧅' },
+    ];
+
+    function renderMenu(filter) {
+      const grid = document.getElementById('menuGrid');
+      const filtered = filter === 'all' ? items : items.filter(i => i.cat === filter);
+      grid.innerHTML = filtered.map(item => `
+        <div class="menu-card" data-cat="${item.cat}">
+          <div class="card-img">
+            <span>${item.emoji}</span>
+            ${item.badge ? `<div class="card-badge">${item.badge}</div>` : ''}
+          </div>
+          <div class="card-body">
+            <div class="card-name">${item.name}</div>
+            <div class="card-desc">${item.desc}</div>
+            <div class="card-footer">
+              <div class="card-price">${item.price}</div>
+              <button class="add-btn" onclick="addToOrder('${item.name}')">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      // re-attach hover for new cards
+      grid.querySelectorAll('.menu-card').forEach(el => {
+        el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+        el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+      });
+    }
+    renderMenu('all');
+
+    function filterMenu(btn, cat) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMenu(cat);
+    }
+
+    function addToOrder(name) {
+      const toast = document.createElement('div');
+      toast.textContent = `✓ ${name} added!`;
+      toast.style.cssText = `position:fixed;bottom:2rem;right:2rem;background:var(--ember);color:var(--cream);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.95rem;letter-spacing:.1em;padding:.7rem 1.5rem;border-radius:4px;z-index:999;animation:fadeUp .3s ease;box-shadow:0 8px 30px rgba(0,0,0,.4)`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.style.opacity = '0', 2000);
+      setTimeout(() => toast.remove(), 2400);
+    }
+
+    // ── REVIEWS ──
+    const reviews = [
+      { text: 'Absolutely insane smash burger. The caramelized onions alone are worth the trip.', author: 'Marcus T.', loc: 'New York' },
+      { text: 'I have eaten burgers on three continents. BRGR CULT is undefeated.', author: 'Priya S.', loc: 'Brooklyn' },
+      { text: 'The Inferno almost killed me. I ordered two. 10/10.', author: 'Jake R.', loc: 'Queens' },
+      { text: 'In-house buns make every other place taste like fast food.', author: 'Alexa M.', loc: 'Midtown' },
+      { text: 'Came for lunch, stayed for dessert, went back for dinner. No regrets.', author: 'Carlos V.', loc: 'Bronx' },
+      { text: 'The Black Label is the most sophisticated burger I have ever eaten.', author: 'Sophie W.', loc: 'Manhattan' },
+      { text: 'Nashville Hot Chicken destroyed me in the best way possible.', author: 'Devon K.', loc: 'Brooklyn' },
+      { text: 'Every single component is perfect. This is what obsession tastes like.', author: 'Yuki N.', loc: 'New York' },
+    ];
+    const doubled = [...reviews, ...reviews];
+    document.getElementById('reviewsTrack').innerHTML = doubled.map(r => `
+      <div class="review-card">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-text">"${r.text}"</div>
+        <div class="review-author">${r.author} <span>— ${r.loc}</span></div>
+      </div>
+    `).join('');
+
+    // ── SCROLL REVEAL ──
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: .1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ── COUNTER ANIMATION ──
+    function animateCounter(el) {
+      const target = parseFloat(el.dataset.target);
+      const decimal = parseInt(el.dataset.decimal || 0);
+      const suffix = el.dataset.suffix || '';
+      const isThousands = target >= 1000;
+      const displayTarget = isThousands ? target / 1000 : target;
+      let current = 0;
+      const step = displayTarget / 60;
+      const timer = setInterval(() => {
+        current = Math.min(current + step, displayTarget);
+        el.textContent = (decimal ? current.toFixed(decimal) : Math.floor(current)) + (isThousands ? 'K+' : suffix);
+        if (current >= displayTarget) clearInterval(timer);
+      }, 20);
+    }
+    const statsObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('[data-target]').forEach(animateCounter);
+          statsObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: .5 });
+    statsObs.observe(document.querySelector('.stats-bar'));
+  </script>
+</body>
+</html>
